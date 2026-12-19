@@ -21,6 +21,10 @@
 #include "main.h"
 #include "buildinfo.h"
 #include "ts3log.h"
+#include "ConfigModel.h"
+#include "Language.h"
+
+#include <QCoreApplication>
 
 /*static*/ struct TS3Functions ts3Functions;
 
@@ -102,6 +106,9 @@ extern "C"
 	 */
 	int ts3plugin_init()
 	{
+		// This runs synchronously before TeamSpeak requests the menu and hotkey
+		// descriptions, and before the delayed creation of the plugin windows.
+		Language::installFromConfig(ConfigModel::GetFullConfigPath());
 		sb_init();
 
 		return 0; /* 0 = success, 1 = failure, -2 = failure but client will not show a "failed to load" warning */
@@ -210,12 +217,14 @@ extern "C"
 	}
 
 	/* Helper function to create a menu item */
-	static struct PluginMenuItem* createMenuItem(enum PluginMenuType type, int id, const char* text, const char* icon)
+	static struct PluginMenuItem* createMenuItem(
+		enum PluginMenuType type, int id, const QString& text, const char* icon
+	)
 	{
 		struct PluginMenuItem* menuItem = (struct PluginMenuItem*)malloc(sizeof(struct PluginMenuItem));
 		menuItem->type = type;
 		menuItem->id = id;
-		_strcpy(menuItem->text, PLUGIN_MENU_BUFSZ, text);
+		Language::copyUtf8(menuItem->text, PLUGIN_MENU_BUFSZ, text);
 		_strcpy(menuItem->icon, PLUGIN_MENU_BUFSZ, icon);
 		return menuItem;
 	}
@@ -268,12 +277,22 @@ extern "C"
 #else
 		BEGIN_CREATE_MENUS(3); /* IMPORTANT: Number of menu items must be correct! */
 #endif
-		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_SHOW_CONFIG, "Open Soundboard", "rpmb_icon_16.png");
-		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_SHOW_ABOUT, "About", "rpmb_icon_16.png");
-		CREATE_MENU_ITEM(PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_CHECK_FOR_UPDATES, "Check for update", "rpmb_icon_16.png");
+		CREATE_MENU_ITEM(
+			PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_SHOW_CONFIG,
+			QCoreApplication::translate("Plugin", "Open Soundboard"), "rpmb_icon_16.png"
+		);
+		CREATE_MENU_ITEM(
+			PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_SHOW_ABOUT,
+			QCoreApplication::translate("Plugin", "About"), "rpmb_icon_16.png"
+		);
+		CREATE_MENU_ITEM(
+			PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_CHECK_FOR_UPDATES,
+			QCoreApplication::translate("Plugin", "Check for update"), "rpmb_icon_16.png"
+		);
 #ifdef RPSB_DEBUG
 		CREATE_MENU_ITEM(
-			PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_RESET_FIRST_TIME_USAGE, "Reset first time usage (debug)", "rpmb_icon_16.png"
+			PLUGIN_MENU_TYPE_GLOBAL, MENU_ID_RESET_FIRST_TIME_USAGE,
+			QCoreApplication::translate("Plugin", "Reset first time usage (debug)"), "rpmb_icon_16.png"
 		);
 #endif
 		END_CREATE_MENUS; /* Includes an assert checking if the number of menu items matched */
@@ -300,11 +319,11 @@ extern "C"
 	}
 
 	/* Helper function to create a hotkey */
-	static struct PluginHotkey* createHotkey(const char* keyword, const char* description)
+	static struct PluginHotkey* createHotkey(const char* keyword, const QString& description)
 	{
 		struct PluginHotkey* hotkey = (struct PluginHotkey*)malloc(sizeof(struct PluginHotkey));
 		_strcpy(hotkey->keyword, PLUGIN_HOTKEY_BUFSZ, keyword);
-		_strcpy(hotkey->description, PLUGIN_HOTKEY_BUFSZ, description);
+		Language::copyUtf8(hotkey->description, PLUGIN_HOTKEY_BUFSZ, description);
 		return hotkey;
 	}
 
@@ -327,29 +346,41 @@ extern "C"
 		int numKeys = 200;
 		int numExtra = NUM_CONFIGS + 6;
 		char kw[PLUGIN_HOTKEY_BUFSZ];
-		char desc[PLUGIN_HOTKEY_BUFSZ];
+		QString desc;
 
 		BEGIN_CREATE_HOTKEYS(numKeys + numExtra);
 		for (i = 0; i < numKeys; i++)
 		{
 			sb_getInternalHotkeyName(i, kw);
-			sprintf(desc, "Press button %i", i + 1);
+			desc = QCoreApplication::translate("Plugin", "Press button %1").arg(i + 1);
 			CREATE_HOTKEY(kw, desc);
 		}
 
 		for (i = 0; i < NUM_CONFIGS; i++)
 		{
 			sb_getInternalConfigHotkeyName(i, kw);
-			sprintf(desc, "Activate sound config %i", i + 1);
+			desc = QCoreApplication::translate("Plugin", "Activate sound config %1").arg(i + 1);
 			CREATE_HOTKEY(kw, desc);
 		}
 
-		CREATE_HOTKEY(HOTKEY_STOP_ALL, "Stop all sounds");
-		CREATE_HOTKEY(HOTKEY_PAUSE_ALL, "Pause/unpause sound");
-		CREATE_HOTKEY(HOTKEY_MUTE_MYSELF, "Toggle 'Mute myself during playback'");
-		CREATE_HOTKEY(HOTKEY_MUTE_ON_MY_CLIENT, "Toggle 'Mute on my client'");
-		CREATE_HOTKEY(HOTKEY_VOLUME_INCREASE, "Increase volume by 20%");
-		CREATE_HOTKEY(HOTKEY_VOLUME_DECREASE, "Decrease volume by 20%");
+		CREATE_HOTKEY(HOTKEY_STOP_ALL, QCoreApplication::translate("Plugin", "Stop all sounds"));
+		CREATE_HOTKEY(HOTKEY_PAUSE_ALL, QCoreApplication::translate("Plugin", "Pause/unpause sound"));
+		CREATE_HOTKEY(
+			HOTKEY_MUTE_MYSELF,
+			QCoreApplication::translate("Plugin", "Toggle 'Mute myself during playback'")
+		);
+		CREATE_HOTKEY(
+			HOTKEY_MUTE_ON_MY_CLIENT,
+			QCoreApplication::translate("Plugin", "Toggle 'Mute on my client'")
+		);
+		CREATE_HOTKEY(
+			HOTKEY_VOLUME_INCREASE,
+			QCoreApplication::translate("Plugin", "Increase volume by 20%")
+		);
+		CREATE_HOTKEY(
+			HOTKEY_VOLUME_DECREASE,
+			QCoreApplication::translate("Plugin", "Decrease volume by 20%")
+		);
 		END_CREATE_HOTKEYS;
 
 		/* The client will call ts3plugin_freeMemory to release all allocated memory */

@@ -21,9 +21,10 @@ AboutQt::AboutQt(QWidget* parent) :
 	const char* ffmpeg_version = av_version_info();
 	ui->setupUi(this);
 	ui->l_version->setText(
-		QString(buildinfo_getPluginVersion()) + "\nBuild on " + buildinfo_getBuildDate() + " " +
-		buildinfo_getBuildTime() + "\nFFmpeg Version: " + (ffmpeg_version ? ffmpeg_version : "unknown") +
-		"\nLinked against Qt " QT_VERSION_STR
+		QString(buildinfo_getPluginVersion()) + "\n" +
+		tr("Build on %1 %2").arg(buildinfo_getBuildDate(), buildinfo_getBuildTime()) + "\n" +
+		tr("FFmpeg version: %1").arg(ffmpeg_version ? QString::fromUtf8(ffmpeg_version) : tr("unknown")) + "\n" +
+		tr("Linked against Qt %1").arg(QString::fromLatin1(QT_VERSION_STR))
 	);
 	setFixedSize(size());
 }

@@ -22,6 +22,7 @@
 #include <QObject>
 #include <QMessageBox>
 #include <QString>
+#include <QCoreApplication>
 
 #include "main.h"
 #include "ts3log.h"
@@ -33,6 +34,7 @@
 #include "UpdateChecker.h"
 #include "SoundInfo.h"
 #include "TalkStateManager.h"
+#include "Language.h"
 
 class ModelObserver_Prog : public ConfigModel::Observer
 {
@@ -187,6 +189,8 @@ void sb_kill()
 
 	delete updateChecker;
 	updateChecker = nullptr;
+
+	Language::uninstall();
 }
 
 
@@ -377,15 +381,22 @@ void sb_resetFirstTimeUsage()
 	configModel->setBubbleStopBuild(0);
 	configModel->setBubbleColsBuild(0);
 	QMessageBox::information(
-		nullptr, "RP Soundboard", "First-time usage reset. Restart Teamspeak to see help stuff again."
+		nullptr, "RP Soundboard",
+		QCoreApplication::translate("Main", "First-time usage reset. Restart Teamspeak to see help stuff again.")
 	);
+}
+
+static void printLocalizedMessage(const QString& message)
+{
+	const QByteArray utf8 = message.toUtf8();
+	ts3Functions.printMessageToCurrentTab(utf8.constData());
 }
 
 /** return 0 if the command was handled, 1 otherwise */
 int sb_parseCommand(char** args, int argc)
 {
 	if (argc >= 3)
-		ts3Functions.printMessageToCurrentTab("Too many arguments");
+		printLocalizedMessage(QCoreApplication::translate("Main", "Too many arguments"));
 	else if (argc == 0)
 		sb_openDialog();
 	else if (argc == 1)
@@ -394,11 +405,11 @@ int sb_parseCommand(char** args, int argc)
 		if (strcmp(args[0], "stop") == 0)
 			sb_stopPlayback();
 		else if (strcmp(args[0], "-?") == 0)
-			ts3Functions.printMessageToCurrentTab(
-				"Arguments: 'stop' to stop playback or '[configuration number] <button number>'"
-			);
+			printLocalizedMessage(QCoreApplication::translate(
+				"Main", "Arguments: 'stop' to stop playback or '[configuration number] <button number>'"
+			));
 		else if (sb_playButtonEx(args[0]) != 0)
-			ts3Functions.printMessageToCurrentTab("No such button found");
+			printLocalizedMessage(QCoreApplication::translate("Main", "No such button found"));
 	}
 	else if (argc == 2)
 	{
@@ -406,10 +417,10 @@ int sb_parseCommand(char** args, int argc)
 		int pconfig = configModel->getConfiguration(); // TODO ConfigModel::getConfiguration() { return m_activeConfig;
 													   // }
 		if (arg0 < 1 || arg0 > 4)
-			ts3Functions.printMessageToCurrentTab("Invalid configuration number");
+			printLocalizedMessage(QCoreApplication::translate("Main", "Invalid configuration number"));
 		configModel->setConfiguration((int)arg0); // switch to specified configuration
 		if (sb_playButtonEx(args[0]) != 0)
-			ts3Functions.printMessageToCurrentTab("No such button found");
+			printLocalizedMessage(QCoreApplication::translate("Main", "No such button found"));
 		configModel->setConfiguration(pconfig); // return to previous configuration
 	}
 	return 0;

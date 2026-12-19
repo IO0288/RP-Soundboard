@@ -13,6 +13,7 @@
 #include <array>
 #include "SoundInfo.h"
 #include "Theme.h"
+#include "Language.h"
 #include <QString>
 #include <memory>
 #include <set>
@@ -160,6 +161,12 @@ class ConfigModel
 	}
 	void setThemeMode(ThemeMode mode);
 
+	Language::Preference getLanguagePreference() const
+	{
+		return m_languagePreference;
+	}
+	void setLanguagePreference(Language::Preference preference);
+
   private:
 	std::vector<SoundInfo>& sounds()
 	{
@@ -192,4 +199,5 @@ class ConfigModel
 
 	uint m_nextUpdateCheck;
 	ThemeMode m_themeMode;
+	Language::Preference m_languagePreference;
 };

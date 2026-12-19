@@ -106,8 +106,8 @@ void UpdateChecker::onFinishDownloadXml(QNetworkReply* reply)
 		{
 			QMessageBox::warning(
 				nullptr,
-				"Update Check",
-				QString("Could not check for updates.\n\n%1").arg(reply->errorString())
+				tr("Update Check"),
+				tr("Could not check for updates.\n\n%1").arg(reply->errorString())
 			);
 		}
 		return;
@@ -138,7 +138,7 @@ void UpdateChecker::onFinishDownloadXml(QNetworkReply* reply)
 
 		if (m_explicitCheck)
 		{
-			QMessageBox::information(nullptr, "Update Check", "Your version of RP Soundboard is up to date.");
+			QMessageBox::information(nullptr, tr("Update Check"), tr("Your version of RP Soundboard is up to date."));
 		}
 	}
 }
@@ -217,18 +217,17 @@ void UpdateChecker::parseProductInner(QXmlStreamReader& xml)
 
 void UpdateChecker::notifyUserOfUpdate()
 {
-	QString versionLabel = m_verInfo.version.isEmpty() ? QString("build %1").arg(m_verInfo.build) : m_verInfo.version;
+	QString versionLabel = m_verInfo.version.isEmpty() ? tr("build %1").arg(m_verInfo.build) : m_verInfo.version;
 
 	QMessageBox msgBox;
 	msgBox.setTextFormat(Qt::RichText);
-	msgBox.setText(QString(
+	msgBox.setText(tr(
 						"A new version of RP Soundboard is available (%1).<br /><br />"
 						"You can download it here: <a href=\"%2\">%2</a>"
 	)
-						.arg(versionLabel)
-						.arg(GITHUB_URL));
+						.arg(versionLabel, QString::fromLatin1(GITHUB_URL)));
 	msgBox.setIcon(QMessageBox::Information);
-	msgBox.setWindowTitle("New version of RP Soundboard!");
+	msgBox.setWindowTitle(tr("New version of RP Soundboard!"));
 	msgBox.setStandardButtons(QMessageBox::Ok);
 	msgBox.setDefaultButton(QMessageBox::Ok);
 	if (m_verInfo.features.length() > 0)

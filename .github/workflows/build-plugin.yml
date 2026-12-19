@@ -94,6 +94,9 @@ jobs:
         cache: 'true'
         cache-key-prefix: 'install-qt-action-win32'
 
+    - name: Compile translations
+      run: lrelease src/translations/rpsb_zh_CN.ts -qm src/translations/rpsb_zh_CN.qm
+
     - name: Configure CMake
       run: >
         cmake -G "Visual Studio 17 2022" -A Win32 -T v142
@@ -191,6 +194,9 @@ jobs:
         cache: 'true'
         cache-key-prefix: 'install-qt-action-win64'
 
+    - name: Compile translations
+      run: lrelease src/translations/rpsb_zh_CN.ts -qm src/translations/rpsb_zh_CN.qm
+
     - name: Configure CMake
       run: >
         cmake -G "Visual Studio 17 2022" -A x64 -T v142
@@ -265,6 +271,9 @@ jobs:
         install-deps: 'true'
         cache: 'true'
         cache-key-prefix: 'install-qt-action-x64-linux'
+
+    - name: Compile translations
+      run: lrelease src/translations/rpsb_zh_CN.ts -qm src/translations/rpsb_zh_CN.qm
 
     - name: Configure CMake
       run: >

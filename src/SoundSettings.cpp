@@ -34,12 +34,13 @@ SoundSettingsQt::SoundSettingsQt(const SoundInfo& soundInfo, size_t buttonId, QW
 	m_soundview->setMinimumSize(QSize(0, 30));
 
 	ui->setupUi(this);
-	ui->startSoundUnitCombo->addItem("milliseconds");
-	ui->startSoundUnitCombo->addItem("seconds");
-	ui->stopSoundUnitCombo->addItem("milliseconds");
-	ui->stopSoundUnitCombo->addItem("seconds");
-	ui->stopSoundAtAfterCombo->addItem("after");
-	ui->stopSoundAtAfterCombo->addItem("at");
+	// Keep these indices stable: they are persisted in the user's configuration.
+	ui->startSoundUnitCombo->addItem(tr("milliseconds"));
+	ui->startSoundUnitCombo->addItem(tr("seconds"));
+	ui->stopSoundUnitCombo->addItem(tr("milliseconds"));
+	ui->stopSoundUnitCombo->addItem(tr("seconds"));
+	ui->stopSoundAtAfterCombo->addItem(tr("after"));
+	ui->stopSoundAtAfterCombo->addItem(tr("at"));
 	connect(ui->soundVolumeSlider, SIGNAL(valueChanged(int)), this, SLOT(onVolumeChanged(int)));
 	connect(ui->filenameBrowseButton, SIGNAL(released()), this, SLOT(onBrowsePressed()));
 	connect(ui->previewSoundButton, SIGNAL(released()), this, SLOT(onPreviewPressed()));
@@ -179,7 +180,7 @@ void SoundSettingsQt::updateHotkeyText()
 {
 	QString hotkeyText = MainWindow::getShortcutString(m_buttonId);
 	ui->hotkeyCurrentLabel->setText(
-		QString("Current hotkey: ") + (hotkeyText.isEmpty() ? QString("None") : hotkeyText)
+		tr("Current hotkey: %1").arg(hotkeyText.isEmpty() ? tr("None") : hotkeyText)
 	);
 }
 
@@ -194,7 +195,7 @@ void SoundSettingsQt::onColorEnabledPressed()
 void SoundSettingsQt::onChooseColorPressed()
 {
 	int alpha = customColor.alpha();
-	customColor = QColorDialog::getColor(customColor, this, "Custom button color");
+	customColor = QColorDialog::getColor(customColor, this, tr("Custom button color"));
 	customColor.setAlpha(alpha);
 	ui->colorButton->setStyleSheet(QString("background-color: %1").arg(customColor.name()));
 }

@@ -32,6 +32,7 @@
 #include "ExpandableSection.h"
 #include "samples.h"
 #include "SoundButton.h"
+#include "Language.h"
 
 #ifdef _WIN32
 #include "Windows.h"
@@ -148,40 +149,43 @@ MainWindow::MainWindow(ConfigModel* model, QWidget* parent /*= 0*/) :
 	ui->setupUi(this);
 	// setAttribute(Qt::WA_DeleteOnClose);
 
+	ui->languageCombo->setCurrentIndex(Language::indexFromPreference(m_model->getLanguagePreference()));
+	connect(ui->languageCombo, SIGNAL(currentIndexChanged(int)), this, SLOT(onLanguageChanged(int)));
+
 	createConfigButtons();
 
 	m_themeButton = new QPushButton(this);
 	m_themeButton->setFixedSize(28, 28);
 	m_themeButton->setIconSize(QSize(20, 20));
-	m_themeButton->setToolTip("Toggle dark/light mode");
+	m_themeButton->setToolTip(tr("Toggle dark/light mode"));
 	connect(m_themeButton, &QPushButton::clicked, this, &MainWindow::onThemeButtonClicked);
 	ui->mainControlLineLayout->addWidget(m_themeButton);
 
-	settingsSection = new ExpandableSection("Settings", 200, this);
+	settingsSection = new ExpandableSection(tr("Settings"), 200, this);
 	settingsSection->setContentLayout(*ui->settingsWidget->layout());
 	layout()->addWidget(settingsSection);
 
-	configsSection = new ExpandableSection("Configurations", 200, this);
+	configsSection = new ExpandableSection(tr("Configurations"), 200, this);
 	configsSection->setContentLayout(*ui->configsWidget->layout());
 	layout()->addWidget(configsSection);
 
-	QAction* actChooseFile = new QAction("Choose File", this);
+	QAction* actChooseFile = new QAction(tr("Choose File"), this);
 	actChooseFile->setData((int)BC_CHOOSE);
 	m_buttonContextMenu.addAction(actChooseFile);
 
-	QAction* actAdvancedOpts = new QAction("Advanced Options", this);
+	QAction* actAdvancedOpts = new QAction(tr("Advanced Options"), this);
 	actAdvancedOpts->setData((int)BC_ADVANCED);
 	m_buttonContextMenu.addAction(actAdvancedOpts);
 
-	actSetHotkey = new QAction("Set Hotkey", this);
+	actSetHotkey = new QAction(tr("Set Hotkey"), this);
 	actSetHotkey->setData((int)BC_SET_HOTKEY);
 	m_buttonContextMenu.addAction(actSetHotkey);
 
-	QAction* actSetColor = new QAction("Set Color", this);
+	QAction* actSetColor = new QAction(tr("Set Color"), this);
 	actSetColor->setData((int)BC_SET_COLOR);
 	m_buttonContextMenu.addAction(actSetColor);
 
-	QAction* actDeleteButton = new QAction("Danger: Reset Button", this);
+	QAction* actDeleteButton = new QAction(tr("Danger: Reset Button"), this);
 	actDeleteButton->setData((int)BC_DELETE);
 	m_buttonContextMenu.addAction(actDeleteButton);
 
@@ -271,7 +275,21 @@ void MainWindow::setConfiguration(int cfg)
 
 	m_configRadioButtons[cfg]->setChecked(true);
 	m_model->setConfiguration(cfg);
-	ui->labelStatus->setText(QString("Configuration %1").arg(cfg + 1));
+	ui->labelStatus->setText(tr("Configuration %1").arg(cfg + 1));
+}
+
+
+void MainWindow::onLanguageChanged(int index)
+{
+	const Language::Preference preference = Language::preferenceFromIndex(index);
+	if (preference == m_model->getLanguagePreference())
+		return;
+
+	m_model->setLanguagePreference(preference);
+	QMessageBox::information(
+		this, tr("Restart required"),
+		tr("Language saved. Restart TeamSpeak to apply the new language.")
+	);
 }
 
 void MainWindow::setServerConnected(bool connected)
@@ -398,7 +416,7 @@ void MainWindow::createButtons()
 		{
 			SoundButton* elem = new SoundButton(this);
 			elem->setProperty("buttonId", (int)m_buttons.size());
-			elem->setText("(no file)");
+			elem->setText(tr("(no file)"));
 			elem->setEnabled(true);
 			QSizePolicy policy(QSizePolicy::Ignored, QSizePolicy::Expanding);
 			policy.setRetainSizeWhenHidden(true);
@@ -431,14 +449,14 @@ void MainWindow::createConfigButtons()
 	for (int i = 0; i < NUM_CONFIGS; i++)
 	{
 		m_configRadioButtons[i] = new QRadioButton(this);
-		m_configRadioButtons[i]->setText(QString("Config %1").arg(i + 1));
+		m_configRadioButtons[i]->setText(tr("Config %1").arg(i + 1));
 		m_configRadioButtons[i]->setProperty("configId", i);
 		m_configRadioButtons[i]->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
 		ui->configsGrid->addWidget(m_configRadioButtons[i], 0, i, Qt::AlignCenter);
 		connect(m_configRadioButtons[i], SIGNAL(clicked()), this, SLOT(onSetConfig()));
 
 		m_configHotkeyButtons[i] = new QPushButton(this);
-		m_configHotkeyButtons[i]->setText("Set hotkey");
+		m_configHotkeyButtons[i]->setText(tr("Set hotkey"));
 		m_configHotkeyButtons[i]->setProperty("configId", i);
 		m_configHotkeyButtons[i]->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
 		m_configHotkeyButtons[i]->setToolTipDuration(0);
@@ -471,7 +489,7 @@ void MainWindow::updateButtonText(int i)
 			text = QFileInfo(info->filename).baseName();
 	}
 	else
-		text = "(no file)";
+		text = tr("(no file)");
 
 	if (m_model->getShowHotkeysOnButtons())
 	{
@@ -492,7 +510,8 @@ void MainWindow::showButtonContextMenu(const QPoint& point)
 		m_buttons.begin();
 
 	QString shortcutName = getShortcutString(buttonId);
-	QString hotkeyText = "Set hotkey (Current: " + (shortcutName.isEmpty() ? QString("None") : shortcutName) + ")";
+	QString hotkeyText =
+		tr("Set hotkey (Current: %1)").arg(shortcutName.isEmpty() ? tr("None") : shortcutName);
 	actSetHotkey->setText(hotkeyText);
 
 	QPoint globalPos = m_buttons[buttonId]->mapToGlobal(point);
@@ -561,7 +580,7 @@ void MainWindow::openAdvanced(size_t buttonId)
 	SoundInfo defaultInfo;
 	const SoundInfo& info = buttonInfo ? *buttonInfo : defaultInfo;
 	SoundSettingsQt dlg(info, buttonId, this);
-	dlg.setWindowTitle(QString("Sound %1 Settings").arg(QString::number(buttonId + 1)));
+	dlg.setWindowTitle(tr("Sound %1 Settings").arg(QString::number(buttonId + 1)));
 	if (dlg.exec() == QDialog::Accepted)
 		m_model->setSoundInfo(buttonId, dlg.getSoundInfo());
 }
@@ -583,10 +602,9 @@ void MainWindow::createBubbles()
 	m_notConnectedBubble->setBackgroundColor(QColor(255, 255, 255));
 	m_notConnectedBubble->setBubbleStyle(false);
 	m_notConnectedBubble->setClosable(false);
-	m_notConnectedBubble->setText(
-		"You are not connected to a server.\n"
-		"RP Soundboard is disabled until you are connected properly."
-	);
+	m_notConnectedBubble->setText(tr(
+		"You are not connected to a server.\nRP Soundboard is disabled until you are connected properly."
+	));
 	m_notConnectedBubble->attachTo(this);
 
 	if (m_model->getBubbleButtonsBuild() == 0)
@@ -594,7 +612,7 @@ void MainWindow::createBubbles()
 		m_buttonBubble = new SpeechBubble(this);
 		m_buttonBubble->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 		m_buttonBubble->setFixedSize(250, 80);
-		m_buttonBubble->setText("Right click to choose sound file or open advanced options.");
+		m_buttonBubble->setText(tr("Right click to choose sound file or open advanced options."));
 		m_buttonBubble->attachTo(m_buttons[0]);
 		m_buttonBubble->setTempHidden(true);
 		connect(m_buttonBubble, &SpeechBubble::closePressed, [this]() {
@@ -608,7 +626,7 @@ void MainWindow::createBubbles()
 		m_stopBubble = new SpeechBubble(this);
 		m_stopBubble->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 		m_stopBubble->setFixedSize(220, 80);
-		m_stopBubble->setText("Stop the currently playing sound.");
+		m_stopBubble->setText(tr("Stop the currently playing sound."));
 		m_stopBubble->attachTo(ui->b_stop);
 		m_stopBubble->setTempHidden(true);
 		connect(m_stopBubble, &SpeechBubble::closePressed, [this]() {
@@ -623,7 +641,7 @@ void MainWindow::createBubbles()
 		m_colsBubble = new SpeechBubble(this);
 		m_colsBubble->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 		m_colsBubble->setFixedSize(250, 80);
-		m_colsBubble->setText("Change the number of buttons on the soundboard.");
+		m_colsBubble->setText(tr("Change the number of buttons on the soundboard."));
 		m_colsBubble->attachTo(ui->sb_cols);
 		m_colsBubble->setTempHidden(true);
 		connect(m_colsBubble, &SpeechBubble::closePressed, [this]() {
@@ -649,7 +667,8 @@ void MainWindow::showPauseButtonContextMenu(const QPoint& point)
 void MainWindow::showSetHotkeyMenu(const char* hotkeyName, const QPoint& point)
 {
 	QString hotkeyString = getShortcutString(hotkeyName);
-	QString hotkeyText = "Set hotkey (Current: " + (hotkeyString.isEmpty() ? QString("None") : hotkeyString) + ")";
+	QString hotkeyText =
+		tr("Set hotkey (Current: %1)").arg(hotkeyString.isEmpty() ? tr("None") : hotkeyString);
 
 	QMenu menu;
 	menu.addAction(hotkeyText);
@@ -715,7 +734,7 @@ void MainWindow::openButtonColorDialog(size_t buttonId)
 	const SoundInfo* pinfo = m_model->getSoundInfo(buttonId);
 	SoundInfo info = pinfo ? *pinfo : SoundInfo();
 	dialog.setCurrentColor(info.customColor);
-	dialog.setWindowTitle("Choose button color");
+	dialog.setWindowTitle(tr("Choose button color"));
 	if (dialog.exec())
 	{
 		info.customColor = dialog.currentColor();
@@ -764,7 +783,7 @@ QString MainWindow::getConfigShortcutString(int cfg)
 	if (!shortcut.isEmpty())
 		return shortcut;
 
-	return QString("no hotkey");
+	return tr("no hotkey");
 }
 
 
@@ -826,9 +845,9 @@ void MainWindow::onButtonFileDropped(const QList<QUrl>& urls)
 		if (buttonNr == 1)
 		{
 			QMessageBox msgbox(
-				QMessageBox::Icon::Question, "Fill buttons?",
-				"You dropped multiple files. Consecutively apply them to the buttons following the one you dropped "
-				"your files on?",
+				QMessageBox::Icon::Question, tr("Fill buttons?"),
+				tr("You dropped multiple files. Consecutively apply them to the buttons following the one you dropped "
+				   "your files on?"),
 				QMessageBox::Yes | QMessageBox::No, this
 			);
 			if (msgbox.exec() == QMessageBox::No)
@@ -846,7 +865,8 @@ void MainWindow::onButtonFileDropped(const QList<QUrl>& urls)
 			else if (buttonNr == 0)
 			{
 				QMessageBox msgBox(
-					QMessageBox::Icon::Critical, "Unsupported drop type", "Some things could not be dropped here :(",
+					QMessageBox::Icon::Critical, tr("Unsupported drop type"),
+					tr("Some things could not be dropped here :("),
 					QMessageBox::Ok, this
 				);
 				msgBox.exec();
@@ -862,11 +882,11 @@ void MainWindow::setButtonFile(size_t buttonId, const QString& fn, bool askForDi
 	if (askForDisablingCrop && info && info->cropEnabled && info->filename != fn)
 	{
 		QMessageBox mb(
-			QMessageBox::Question, "Keep crop settings?",
-			"You selected a new file for a button that has 'crop sound' enabled.", QMessageBox::NoButton, this
+			QMessageBox::Question, tr("Keep crop settings?"),
+			tr("You selected a new file for a button that has 'crop sound' enabled."), QMessageBox::NoButton, this
 		);
-		QPushButton* btnDisable = mb.addButton("Disable cropping (recommended)", QMessageBox::YesRole);
-		QPushButton* btnKeep = mb.addButton("Keep old crop settings", QMessageBox::NoRole);
+		QPushButton* btnDisable = mb.addButton(tr("Disable cropping (recommended)"), QMessageBox::YesRole);
+		QPushButton* btnKeep = mb.addButton(tr("Keep old crop settings"), QMessageBox::NoRole);
 		mb.setDefaultButton(btnDisable);
 		mb.exec();
 		if (mb.clickedButton() != btnKeep)
@@ -945,13 +965,11 @@ void MainWindow::onVolumeSliderContextMenuLocal(const QPoint& point)
 {
 	QString hotkeyStringIncr = getShortcutString(HOTKEY_VOLUME_INCREASE);
 	QString hotkeyTextIncr =
-		"Set 'increase 20%' hotkey (Current: " + (hotkeyStringIncr.isEmpty() ? QString("None") : hotkeyStringIncr) +
-		")";
+		tr("Set 'increase 20%' hotkey (Current: %1)").arg(hotkeyStringIncr.isEmpty() ? tr("None") : hotkeyStringIncr);
 
 	QString hotkeyStringDecr = getShortcutString(HOTKEY_VOLUME_DECREASE);
 	QString hotkeyTextDecr =
-		"Set 'decrease 20%' hotkey (Current: " + (hotkeyStringDecr.isEmpty() ? QString("None") : hotkeyStringDecr) +
-		")";
+		tr("Set 'decrease 20%' hotkey (Current: %1)").arg(hotkeyStringDecr.isEmpty() ? tr("None") : hotkeyStringDecr);
 
 	QMenu menu;
 	QAction* actIncr = menu.addAction(hotkeyTextIncr);
@@ -968,13 +986,11 @@ void MainWindow::onVolumeSliderContextMenuRemote(const QPoint& point)
 {
 	QString hotkeyStringIncr = getShortcutString(HOTKEY_VOLUME_INCREASE);
 	QString hotkeyTextIncr =
-		"Set 'increase 20%' hotkey (Current: " + (hotkeyStringIncr.isEmpty() ? QString("None") : hotkeyStringIncr) +
-		")";
+		tr("Set 'increase 20%' hotkey (Current: %1)").arg(hotkeyStringIncr.isEmpty() ? tr("None") : hotkeyStringIncr);
 
 	QString hotkeyStringDecr = getShortcutString(HOTKEY_VOLUME_DECREASE);
 	QString hotkeyTextDecr =
-		"Set 'decrease 20%' hotkey (Current: " + (hotkeyStringDecr.isEmpty() ? QString("None") : hotkeyStringDecr) +
-		")";
+		tr("Set 'decrease 20%' hotkey (Current: %1)").arg(hotkeyStringDecr.isEmpty() ? tr("None") : hotkeyStringDecr);
 
 	QMenu menu;
 	QAction* actIncr = menu.addAction(hotkeyTextIncr);

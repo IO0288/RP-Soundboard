@@ -19,6 +19,8 @@ set(sources
 	src/HighResClock.h
 	src/inputfile.h
 	src/inputfileffmpeg.cpp
+	src/Language.cpp
+	src/Language.h
 	src/main.cpp
 	src/main.h
 	src/peakmeter.h

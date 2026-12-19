@@ -81,7 +81,7 @@
            </size>
           </property>
           <property name="text">
-           <string>+0 dB</string>
+           <string notr="true">+0 dB</string>
           </property>
           <property name="alignment">
            <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -104,8 +104,8 @@
           <property name="maxLength">
            <number>120</number>
           </property>
-          <property name="placeholderText">
-           <string>asd</string>
+           <property name="placeholderText">
+            <string notr="true">asd</string>
           </property>
          </widget>
         </item>

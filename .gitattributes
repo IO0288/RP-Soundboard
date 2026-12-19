@@ -2,3 +2,4 @@ pluginsdk/ linguist-vendored
 *.h linguist-language=c++
 
 * text=auto
+*.qm binary

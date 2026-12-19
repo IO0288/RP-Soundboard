@@ -39,6 +39,7 @@ ConfigModel::ConfigModel()
 	m_activeConfig = 0;
 	m_nextUpdateCheck = 0;
 	m_themeMode = ThemeMode::System;
+	m_languagePreference = Language::Preference::System;
 }
 
 
@@ -78,6 +79,8 @@ void ConfigModel::readConfig(const QString& file)
 	m_hotkeysEnabled = settings.value("hotkeys_enabled", true).toBool();
 	m_nextUpdateCheck = settings.value("next_update_check", 0).toUInt();
 	m_themeMode = themeModeFromString(settings.value("theme_mode", "system").toString().toUtf8().constData());
+	if (file.isEmpty())
+		m_languagePreference = Language::preferenceFromSetting(settings.value("ui_language", "system").toString());
 
 	notifyAllEvents();
 }
@@ -106,6 +109,10 @@ void ConfigModel::writeConfig(const QString& file)
 	settings.setValue("hotkeys_enabled", m_hotkeysEnabled);
 	settings.setValue("next_update_check", m_nextUpdateCheck);
 	settings.setValue("theme_mode", themeModeToString(m_themeMode));
+	// Keep the UI language local to this installation. Presets exported to a
+	// file must not make another user's TeamSpeak change language after import.
+	if (file.isEmpty())
+		settings.setValue("ui_language", Language::settingFromPreference(m_languagePreference));
 
 	for (int i = 0; i < NUM_CONFIGS; i++)
 		writeConfiguration(settings, i == 0 ? QString("files") : QString("files%1").arg(i + 1), m_sounds[i]);
@@ -399,4 +406,13 @@ void ConfigModel::setThemeMode(ThemeMode mode)
 	m_themeMode = mode;
 	writeConfig();
 	notify(NOTIFY_SET_THEME_MODE, static_cast<int>(mode));
+}
+
+
+void ConfigModel::setLanguagePreference(Language::Preference preference)
+{
+	if (m_languagePreference == preference)
+		return;
+	m_languagePreference = preference;
+	writeConfig();
 }

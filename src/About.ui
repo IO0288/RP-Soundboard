@@ -58,21 +58,21 @@
           </font>
          </property>
          <property name="text">
-          <string>RP Soundboard</string>
+          <string notr="true">RP Soundboard</string>
          </property>
         </widget>
        </item>
        <item>
         <widget class="QLabel" name="l_version">
          <property name="text">
-          <string>Version XX</string>
+          <string notr="true">Version XX</string>
          </property>
         </widget>
        </item>
        <item>
         <widget class="QLabel" name="label_2">
          <property name="text">
-          <string>Copyright © 2026 Marius Gräfe</string>
+          <string notr="true">Copyright © 2026 Marius Gräfe</string>
          </property>
         </widget>
        </item>
@@ -104,8 +104,8 @@
        <verstretch>0</verstretch>
       </sizepolicy>
      </property>
-     <property name="text">
-      <string>This software uses libraries from the FFmpeg project under the LGPLv2.1. A copy of the used source code along with the relevant configuration files can be downloaded here: &lt;a href=&quot;https://github.com/MGraefe/RP-Soundboard&quot;&gt;https://github.com/MGraefe/RP-Soundboard&lt;/a&gt;</string>
+      <property name="text">
+       <string notr="true">This software uses libraries from the FFmpeg project under the LGPLv2.1. A copy of the used source code along with the relevant configuration files can be downloaded here: &lt;a href=&quot;https://github.com/MGraefe/RP-Soundboard&quot;&gt;https://github.com/MGraefe/RP-Soundboard&lt;/a&gt;</string>
      </property>
      <property name="wordWrap">
       <bool>true</bool>

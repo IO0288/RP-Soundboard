@@ -79,6 +79,7 @@ class MainWindow : public QWidget
 	void onPlayingIconTimer();
 	void onUpdateShowHotkeysOnButtons(bool val);
 	void onUpdateHotkeysDisabled(bool val);
+	void onLanguageChanged(int index);
 	void onButtonFileDropped(const QList<QUrl>& urls);
 	void onButtonPausePressed();
 	void onButtonDroppedOnButton(SoundButton* button);

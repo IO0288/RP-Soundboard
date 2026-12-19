@@ -13,7 +13,7 @@
    </rect>
   </property>
   <property name="windowTitle" >
-   <string>ExpandableSection</string>
+   <string notr="true">ExpandableSection</string>
   </property>
  </widget>
  <layoutDefault spacing="6" margin="11" />

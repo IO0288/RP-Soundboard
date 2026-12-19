@@ -13,6 +13,15 @@ It comes with a set of predefined sounds but of course you can choose your own.
 - Crop sounds to play only your favorite portion of a sound
 - Adjust volume gain for each sound file
 - Set keyboard hotkeys for each of your buttons
+- English and Simplified Chinese interface; follows the system language by default
+
+# Language
+The interface language can be changed under **Settings → Language**. A changed
+language is saved immediately and is applied the next time TeamSpeak starts.
+English is always available as the fallback. The choice is a local preference:
+exporting and importing configurations does not include or overwrite it. See the
+[translation notes](src/translations/README.md) for details about the translation
+catalogs.
 
 # Installation
 ## On Windows
