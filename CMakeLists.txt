@@ -136,5 +136,9 @@ if (${RPSB_MAKE_PLUGIN_FILE})
 	set(RPSB_PLUGINFILE_OUTPUT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/release" CACHE PATH "Output directory for the final plugin file")
 
 	install(CODE "set(RPSB_PLUGINFILE_OUTPUT_DIR \"${RPSB_PLUGINFILE_OUTPUT_DIR}\")") # forward var
+	if(Python_EXECUTABLE)
+		file(TO_CMAKE_PATH "${Python_EXECUTABLE}" RPSB_PLUGINFILE_PYTHON)
+		install(CODE "set(RPSB_PLUGINFILE_PYTHON \"${RPSB_PLUGINFILE_PYTHON}\")")
+	endif()
 	install(SCRIPT "create-pluginfile.cmake")
 endif()

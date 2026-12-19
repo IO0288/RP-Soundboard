@@ -83,9 +83,18 @@ jobs:
           ${{github.workspace}}/ffmpeg/build/x86
         key: ${{ steps.cache-ffmpeg-restore.outputs.cache-primary-key }}
 
+    # install-qt-action's current v4 setup currently selects Python >=3.14,
+    # which fails while installing aqtinstall's dependencies. Use the version
+    # that is known to work with its aqtinstall 3.3.x/py7zr 1.1.0 pins.
+    - name: Set up Python for Qt
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+
     - name: Install Qt
       uses: jurplel/install-qt-action@v4
       with:
+        setup-python: false
         version: '5.15.*'
         host: 'windows'
         target: 'desktop'
@@ -183,9 +192,15 @@ jobs:
           ${{github.workspace}}/ffmpeg/build/x86_64
         key: ${{ steps.cache-ffmpeg-restore.outputs.cache-primary-key }}
 
+    - name: Set up Python for Qt
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+
     - name: Install Qt
       uses: jurplel/install-qt-action@v4
       with:
+        setup-python: false
         version: '5.15.*'
         host: 'windows'
         target: 'desktop'
@@ -261,9 +276,15 @@ jobs:
           ${{github.workspace}}/ffmpeg/build/x86_64
         key: ${{ steps.cache-ffmpeg-restore.outputs.cache-primary-key }}
 
+    - name: Set up Python for Qt
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+
     - name: Install Qt
       uses: jurplel/install-qt-action@v4
       with:
+        setup-python: false
         version: '5.15.*'
         host: 'linux'
         target: 'desktop'

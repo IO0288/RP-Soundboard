@@ -23,6 +23,14 @@ exporting and importing configurations does not include or overwrite it. See the
 [translation notes](src/translations/README.md) for details about the translation
 catalogs.
 
+# Build version
+Release tags use names such as `v1.5.3`. Commits after a tag keep git's
+descriptive version, for example `v1.5.3-2-gd677d66`. Branches and pull
+requests without any reachable tag fall back to a development version such as
+`v0.0.0-dev.gd677d66`; a local `-dirty` suffix marks uncommitted changes. Set
+`RPSB_BUILD_VERSION` to override the detected version. The generated version is
+used both by the plugin and by the `.ts3_plugin` package name.
+
 # Installation
 ## On Windows
 * Simply double-click the downloaded ts3_plugin file and follow the instructions.
